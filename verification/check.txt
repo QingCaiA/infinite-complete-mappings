@@ -1,0 +1,436 @@
+Source scan passed for 15 modules and 51 public theorems.
+$ git -C .lake/packages/mathlib rev-parse HEAD
+c44e0c8ee63ca166450922a373c7409c5d26b00b
+exit 0
+
+$ git -C .lake/packages/mathlib status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/plausible rev-parse HEAD
+77e08eddc486491d7b9e470926b3dbe50319451a
+exit 0
+
+$ git -C .lake/packages/plausible status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/LeanSearchClient rev-parse HEAD
+25078369972d295301f5a1e53c3e5850cf6d9d4c
+exit 0
+
+$ git -C .lake/packages/LeanSearchClient status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/importGraph rev-parse HEAD
+e6a9f0f5ee3ccf7443a0070f92b62f8db12ae82b
+exit 0
+
+$ git -C .lake/packages/importGraph status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/proofwidgets rev-parse HEAD
+c4919189477c3221e6a204008998b0d724f49904
+exit 0
+
+$ git -C .lake/packages/proofwidgets status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/aesop rev-parse HEAD
+5d50b08dedd7d69b3d9b3176e0d58a23af228884
+exit 0
+
+$ git -C .lake/packages/aesop status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/Qq rev-parse HEAD
+fa4f7f15d97591a9cf3aa7724ba371c7fc6dda02
+exit 0
+
+$ git -C .lake/packages/Qq status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/batteries rev-parse HEAD
+f5d04a9c4973d401c8c92500711518f7c656f034
+exit 0
+
+$ git -C .lake/packages/batteries status --porcelain --untracked-files=no
+
+exit 0
+
+$ git -C .lake/packages/Cli rev-parse HEAD
+02dbd02bc00ec4916e99b04b2245b30200e200d0
+exit 0
+
+$ git -C .lake/packages/Cli status --porcelain --untracked-files=no
+
+exit 0
+
+$ lake env lean --version
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+exit 0
+
+$ lake build
+✔ [832/847] Built InfiniteCM.Basic
+✔ [833/847] Built InfiniteCM.ReesDefs
+✔ [834/847] Built InfiniteCM.Factors
+✔ [835/847] Built InfiniteCM.Bateman
+✔ [836/847] Built InfiniteCM.Grid
+✔ [837/847] Built InfiniteCM.Chains
+✔ [838/847] Built InfiniteCM.Wide
+✔ [839/847] Built InfiniteCM.Rees
+✔ [840/847] Built InfiniteCM.Capacity
+✔ [841/847] Built InfiniteCM.Frontier
+✔ [842/847] Built InfiniteCM.Extend
+✔ [843/847] Built InfiniteCM.Balanced
+✔ [844/847] Built InfiniteCM.Classification
+✔ [845/847] Built InfiniteCM.Examples
+✔ [846/847] Built InfiniteCM
+Build completed successfully.
+exit 0
+
+$ lake env lean -DwarningAsError=true Audit.lean
+def InfiniteCM.HasCM.{u} : {S : Type u} → (S → S → S) → Prop :=
+fun {S} op => ∃ f, Function.Bijective f ∧ Function.Bijective fun x => op x (f x)
+def InfiniteCM.rees.{u} : {I L G : Type u} →
+  [inst : Group G] → (L → I → G) → InfiniteCM.Cell I L G → InfiniteCM.Cell I L G → InfiniteCM.Cell I L G :=
+fun {I L G} [Group G] P x y => (x.1, x.2.1 * P x.2.2 y.1 * y.2.1, y.2.2)
+def InfiniteCM.reesZero.{u} : {I L G : Type u} →
+  [inst : Group G] →
+    (L → I → Option G) →
+      Option (InfiniteCM.Cell I L G) → Option (InfiniteCM.Cell I L G) → Option (InfiniteCM.Cell I L G) :=
+fun {I L G} [Group G] P a b =>
+  a.elim none fun x => b.elim none fun y => Option.map (fun p => (x.1, x.2.1 * p * y.2.1, y.2.2)) (P x.2.2 y.1)
+def InfiniteCM.Hit.{u} : {I L G : Type u} →
+  [inst : Group G] → (L → I → Option G) → I × G × L → I × G × L → I × G × L → Prop :=
+fun {I L G} [Group G] P x y z => ∃ p, P x.2.2 y.1 = some p ∧ z = (x.1, x.2.1 * p * y.2.1, y.2.2)
+def InfiniteCM.Solvable.{u} : {I L G : Type u} → [inst : Group G] → (L → I → Option G) → Prop :=
+fun {I L G} [Group G] P =>
+  ∃ f g, Function.Bijective f ∧ Function.Bijective g ∧ ∀ (x : I × G × L), InfiniteCM.Hit P x (f x) (g x)
+def InfiniteCM.Room.{u} : {I L G : Type u} → (L → I → Option G) → Prop :=
+fun {I L G} P =>
+  ∀ (J : Set I), Cardinal.mk ↑J < Cardinal.mk I → ∀ c < Cardinal.mk I, c ≤ Cardinal.mk { w // ∃ j ∉ J, P w.1 j ≠ none }
+def InfiniteCM.flipP.{u} : {I L G : Type u} → [inst : Group G] → (L → I → Option G) → I → L → Option G :=
+fun {I L G} [Group G] P i l => Option.map (fun x => x⁻¹) (P l i)
+structure InfiniteCM.Criterion.{u} {I L G : Type u} [Group G] (P : L → I → Option G) : Prop
+number of parameters: 5
+fields:
+  InfiniteCM.Criterion.rows : ∀ (l : L), ∃ i, P l i ≠ none
+  InfiniteCM.Criterion.cols : ∀ (i : I), ∃ l, P l i ≠ none
+  InfiniteCM.Criterion.wide : Cardinal.mk L < Cardinal.mk I →
+      Cardinal.mk G < Cardinal.mk I → ∀ (l : L), Cardinal.mk { i // P l i ≠ none } = Cardinal.mk I
+  InfiniteCM.Criterion.tall : Cardinal.mk I < Cardinal.mk L →
+      Cardinal.mk G < Cardinal.mk L → ∀ (i : I), Cardinal.mk { l // P l i ≠ none } = Cardinal.mk L
+  InfiniteCM.Criterion.square : Cardinal.mk L = Cardinal.mk I →
+      Cardinal.mk G < Cardinal.mk I → InfiniteCM.Room P ∧ InfiniteCM.Room (InfiniteCM.flipP P)
+constructor:
+  InfiniteCM.Criterion.mk.{u} {I L G : Type u} [Group G] {P : L → I → Option G} (rows : ∀ (l : L), ∃ i, P l i ≠ none)
+    (cols : ∀ (i : I), ∃ l, P l i ≠ none)
+    (wide :
+      Cardinal.mk L < Cardinal.mk I →
+        Cardinal.mk G < Cardinal.mk I → ∀ (l : L), Cardinal.mk { i // P l i ≠ none } = Cardinal.mk I)
+    (tall :
+      Cardinal.mk I < Cardinal.mk L →
+        Cardinal.mk G < Cardinal.mk L → ∀ (i : I), Cardinal.mk { l // P l i ≠ none } = Cardinal.mk L)
+    (square :
+      Cardinal.mk L = Cardinal.mk I →
+        Cardinal.mk G < Cardinal.mk I → InfiniteCM.Room P ∧ InfiniteCM.Room (InfiniteCM.flipP P)) :
+    InfiniteCM.Criterion P
+def InfiniteCM.Factors.ideal.{u} : {S : Type u} → (S → S → S) → S → Set S :=
+fun {S} op x => {y | y = x ∨ (∃ a, y = op a x) ∨ (∃ b, y = op x b) ∨ ∃ a b, y = op (op a x) b}
+def InfiniteCM.Factors.factorOp.{u} : {S : Type u} →
+  (op : S → S → S) →
+    (I : Set S) →
+      Option (InfiniteCM.Factors.Fiber op I) →
+        Option (InfiniteCM.Factors.Fiber op I) → Option (InfiniteCM.Factors.Fiber op I) :=
+fun {S} op I a b =>
+  a.elim none fun x =>
+    b.elim none fun y => if h : InfiniteCM.Factors.ideal op (op ↑x ↑y) = I then some ⟨op ↑x ↑y, h⟩ else none
+def InfiniteCM.Factors.CommInverse.{u} : {S : Type u} → (S → S → S) → Prop :=
+fun {S} op =>
+  (∀ (x y z : S), op (op x y) z = op x (op y z)) ∧
+    (∀ (x y : S), op x y = op y x) ∧ ∀ (x : S), ∃! y, op (op x y) x = x ∧ op (op y x) y = y
+def InfiniteCM.Factors.MatchedFactors.{u, v} : {S : Type u} → {T : Type v} → (S → S → S) → (T → T → T) → Prop :=
+fun {S} {T} op op' =>
+  ∃ E,
+    (∀ (x y : S),
+        InfiniteCM.Factors.ideal op x = InfiniteCM.Factors.ideal op y ↔
+          InfiniteCM.Factors.ideal op' (E x) = InfiniteCM.Factors.ideal op' (E y)) ∧
+      ∀ (x : S),
+        ∃ e,
+          e none = none ∧
+            ∀ (a b : Option (InfiniteCM.Factors.Fiber op (InfiniteCM.Factors.ideal op x))),
+              e (InfiniteCM.Factors.factorOp op (InfiniteCM.Factors.ideal op x) a b) =
+                InfiniteCM.Factors.factorOp op' (InfiniteCM.Factors.ideal op' (E x)) (e a) (e b)
+def InfiniteCM.Factors.mul.{u} : {L : Type u} → [inst : SemilatticeInf L] → L × Bool → L × Bool → L × Bool :=
+fun {L} [SemilatticeInf L] x y => (x.1 ⊓ y.1, x.2 ^^ y.2)
+def InfiniteCM.Factors.shift : ℤ × Bool → ℤ × Bool :=
+fun x => if x.2 = true then (x.1 - 1, !InfiniteCM.Factors.parity x.1) else (x.1 + 1, InfiniteCM.Factors.parity x.1)
+def InfiniteCM.Examples.cross : (G : Type) → [inst : Group G] → ℕ → ℕ → Option G :=
+fun G [Group G] l i => if l = 0 ∨ i = 0 then some 1 else none
+def InfiniteCM.Examples.fork : (G : Type) → [inst : Group G] → ℕ → ℕ → Option G :=
+fun G [Group G] l i => if i = l - 1 then some 1 else none
+InfiniteCM.balanced_sufficient.{u} {I L G : Type u} [Group G] [Infinite I] [Infinite L] {P : L → I → Option G}
+  (hl : Cardinal.mk L = Cardinal.mk I) (hg : Cardinal.mk G < Cardinal.mk I) (r : ∀ (l : L), ∃ i, P l i ≠ none)
+  (c : ∀ (i : I), ∃ l, P l i ≠ none) (hr : InfiniteCM.Room P) (hc : InfiniteCM.Room (InfiniteCM.flipP P)) :
+  InfiniteCM.Solvable P
+'InfiniteCM.balanced_sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.infinite_matching.{u} {α : Type u} [Infinite α] (R : α → α → α → Prop)
+  (hx : ∀ (x : α), ∃ g h, Function.Injective g ∧ Function.Injective h ∧ ∀ (t : α), R x (g t) (h t))
+  (hy : ∀ (y : α), ∃ f h, Function.Injective f ∧ Function.Injective h ∧ ∀ (t : α), R (f t) y (h t))
+  (hz : ∀ (z : α), ∃ f g, Function.Injective f ∧ Function.Injective g ∧ ∀ (t : α), R (f t) (g t) z) :
+  ∃ f g, Function.Bijective f ∧ Function.Bijective g ∧ ∀ (x : α), R x (f x) (g x)
+'InfiniteCM.infinite_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.group_hasCM.{u} (G : Type u) [Group G] [Infinite G] : InfiniteCM.HasCM fun x y => x * y
+'InfiniteCM.group_hasCM' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.room_of_solvable.{u} {I L G : Type u} [Group G] [Infinite I] {P : L → I → Option G}
+  (hl : Cardinal.mk L = Cardinal.mk I) (hg : Cardinal.mk G < Cardinal.mk I) (h : InfiniteCM.Solvable P) :
+  InfiniteCM.Room P
+'InfiniteCM.room_of_solvable' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.full_room.{u} {I L G : Type u} [Group G] [Infinite I] (P : L → I → G) (hl : Cardinal.mk L = Cardinal.mk I) :
+  InfiniteCM.Room fun l i => some (P l i)
+'InfiniteCM.full_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.room_countable_iff.{u} {I L G : Type u} [Group G] [Countable I] [Infinite I] [Finite G]
+  (P : L → I → Option G) :
+  InfiniteCM.Room P ↔ ∀ (A : Set L) (B : Set I), A.Finite → B.Finite → ∃ l ∉ A, ∃ i ∉ B, P l i ≠ none
+'InfiniteCM.room_countable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.factor_iff_no_weak_chain.{u} {S : Type u} (op : S → S → S)
+  (assoc : ∀ (a b c : S), op (op a b) c = op a (op b c))
+  (noChain :
+    ¬∃ f,
+        Function.Injective f ∧
+          (∀ (n : ℤ), InfiniteCM.Factors.ideal op (f (n + 1)) ⊆ InfiniteCM.Factors.ideal op (f n)) ∧
+            InfiniteCM.Factors.ideal op (f 1) ⊂ InfiniteCM.Factors.ideal op (f 0)) :
+  InfiniteCM.HasCM op ↔ ∀ (x : S), InfiniteCM.HasCM (InfiniteCM.Factors.factorOp op (InfiniteCM.Factors.ideal op x))
+'InfiniteCM.Factors.factor_iff_no_weak_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.factor_iff_no_strict_chain.{u} {S : Type u} (op : S → S → S)
+  (assoc : ∀ (a b c : S), op (op a b) c = op a (op b c))
+  (finiteClass : ∀ (x : S), Finite (InfiniteCM.Factors.Fiber op (InfiniteCM.Factors.ideal op x)))
+  (noChain : ¬∃ f, ∀ (n : ℤ), InfiniteCM.Factors.ideal op (f (n + 1)) ⊂ InfiniteCM.Factors.ideal op (f n)) :
+  InfiniteCM.HasCM op ↔ ∀ (x : S), InfiniteCM.HasCM (InfiniteCM.Factors.factorOp op (InfiniteCM.Factors.ideal op x))
+'InfiniteCM.Factors.factor_iff_no_strict_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.classification.{u} {I L G : Type u} [Group G] [Nonempty I] [Nonempty L] [Infinite (Option (I × G × L))]
+  (P : L → I → Option G) : InfiniteCM.HasCM (InfiniteCM.reesZero P) ↔ InfiniteCM.Criterion P
+'InfiniteCM.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.ordinary.{u} {I L G : Type u} [Group G] [Nonempty I] [Nonempty L] [Infinite (I × G × L)] (P : L → I → G) :
+  InfiniteCM.HasCM (InfiniteCM.rees P)
+'InfiniteCM.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.countable.{u} {I L G : Type u} [Group G] [Infinite I] [Countable I] [Infinite L] [Countable L] [Finite G]
+  (P : L → I → Option G) :
+  InfiniteCM.HasCM (InfiniteCM.reesZero P) ↔
+    (∀ (l : L), ∃ i, P l i ≠ none) ∧
+      (∀ (i : I), ∃ l, P l i ≠ none) ∧ ∀ (A : Set L) (B : Set I), A.Finite → B.Finite → ∃ l ∉ A, ∃ i ∉ B, P l i ≠ none
+'InfiniteCM.countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Examples.cross_support (G : Type) [Group G] :
+  (∀ (l : ℕ), ∃ i, InfiniteCM.Examples.cross G l i ≠ none) ∧ ∀ (i : ℕ), ∃ l, InfiniteCM.Examples.cross G l i ≠ none
+'InfiniteCM.Examples.cross_support' depends on axioms: [propext]
+InfiniteCM.Examples.cross_iff (G : Type) [Group G] :
+  InfiniteCM.HasCM (InfiniteCM.reesZero (InfiniteCM.Examples.cross G)) ↔ Infinite G
+'InfiniteCM.Examples.cross_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Examples.fork_no_injection (G : Type) [Group G] :
+  ¬∃ u, Function.Injective u ∧ ∀ (l : ℕ), InfiniteCM.Examples.fork G l (u l) ≠ none
+'InfiniteCM.Examples.fork_no_injection' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Examples.fork_hasCM (G : Type) [Group G] [Finite G] :
+  InfiniteCM.HasCM (InfiniteCM.reesZero (InfiniteCM.Examples.fork G))
+'InfiniteCM.Examples.fork_hasCM' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.add_row.{u} {I L G : Type u} [Group G] {P : L → I → Option G} {M : Set (InfiniteCM.Edge I L G)}
+  {D : Set (InfiniteCM.Cell I L G)} [Infinite I] (hr : InfiniteCM.Room P) (hm : InfiniteCM.Matching P M)
+  (sm : Cardinal.mk ↑M < Cardinal.mk I) (sd : Cardinal.mk ↑D < Cardinal.mk I) (i : I) (hi : ∀ z ∈ D, z.1 = i)
+  (hs : InfiniteCM.Sparse M fun e => e.2.2.1 = i) : ∃ N, InfiniteCM.Added P M N D fun e => e.2.2
+'InfiniteCM.add_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.add_col.{u} {I L G : Type u} [Group G] {P : L → I → Option G} {M : Set (InfiniteCM.Edge I L G)}
+  {D : Set (InfiniteCM.Cell I L G)} [Infinite L] (hr : InfiniteCM.Room (InfiniteCM.flipP P))
+  (hm : InfiniteCM.Matching P M) (sm : Cardinal.mk ↑M < Cardinal.mk L) (sd : Cardinal.mk ↑D < Cardinal.mk L) (l : L)
+  (hl : ∀ z ∈ D, z.2.2 = l) (hs : InfiniteCM.Sparse M fun e => e.2.2.2.2 = l) :
+  ∃ N, InfiniteCM.Added P M N D fun e => e.2.2
+'InfiniteCM.add_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.add_x.{u} {I L G : Type u} [Group G] {P : L → I → Option G} {M : Set (InfiniteCM.Edge I L G)}
+  {D : Set (InfiniteCM.Cell I L G)} [Infinite L] (hr : ∀ (l : L), ∃ i, P l i ≠ none) (hm : InfiniteCM.Matching P M)
+  (sm : Cardinal.mk ↑M < Cardinal.mk L) (sd : Cardinal.mk ↑D < Cardinal.mk L) (B : Set L)
+  (sb : Cardinal.mk ↑B < Cardinal.mk L) :
+  ∃ N,
+    (InfiniteCM.Added P M N D fun e => e.1) ∧
+      ∀ l ∉ B, (InfiniteCM.Sparse M fun e => e.2.2.2.2 = l) → InfiniteCM.Sparse N fun e => e.2.2.2.2 = l
+'InfiniteCM.add_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.add_y.{u} {I L G : Type u} [Group G] {P : L → I → Option G} {M : Set (InfiniteCM.Edge I L G)}
+  {D : Set (InfiniteCM.Cell I L G)} [Infinite I] (hr : ∀ (i : I), ∃ l, P l i ≠ none) (hm : InfiniteCM.Matching P M)
+  (sm : Cardinal.mk ↑M < Cardinal.mk I) (sd : Cardinal.mk ↑D < Cardinal.mk I) (B : Set I)
+  (sb : Cardinal.mk ↑B < Cardinal.mk I) :
+  ∃ N,
+    (InfiniteCM.Added P M N D fun e => e.2.1) ∧
+      ∀ i ∉ B, (InfiniteCM.Sparse M fun e => e.2.2.1 = i) → InfiniteCM.Sparse N fun e => e.2.2.1 = i
+'InfiniteCM.add_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.of_all_factors.{u} {S : Type u} (op : S → S → S)
+  (h : ∀ (x : S), InfiniteCM.HasCM (InfiniteCM.Factors.factorOp op (InfiniteCM.Factors.ideal op x))) :
+  InfiniteCM.HasCM op
+'InfiniteCM.Factors.of_all_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.zeroXor_noCM : ¬InfiniteCM.HasCM InfiniteCM.Factors.zeroXor
+'InfiniteCM.Factors.zeroXor_noCM' depends on axioms: [propext, Quot.sound]
+InfiniteCM.Factors.comm_inverse.{u} {L : Type u} [SemilatticeInf L] :
+  InfiniteCM.Factors.CommInverse InfiniteCM.Factors.mul
+'InfiniteCM.Factors.comm_inverse' depends on axioms: [propext]
+InfiniteCM.Factors.mem_ideal.{u} {L : Type u} [SemilatticeInf L] (x y : L × Bool) :
+  y ∈ InfiniteCM.Factors.ideal InfiniteCM.Factors.mul x ↔ y.1 ≤ x.1
+'InfiniteCM.Factors.mem_ideal' depends on axioms: [propext]
+InfiniteCM.Factors.same_class.{u} {L : Type u} [SemilatticeInf L] (x y : L × Bool) :
+  InfiniteCM.Factors.ideal InfiniteCM.Factors.mul x = InfiniteCM.Factors.ideal InfiniteCM.Factors.mul y ↔ x.1 = y.1
+'InfiniteCM.Factors.same_class' depends on axioms: [propext, Quot.sound]
+InfiniteCM.Factors.factorEquiv_mul.{u} {L : Type u} [SemilatticeInf L] (x : L × Bool)
+  (a b : Option (InfiniteCM.Factors.Fiber InfiniteCM.Factors.mul (InfiniteCM.Factors.ideal InfiniteCM.Factors.mul x))) :
+  (InfiniteCM.Factors.factorEquiv x)
+      (InfiniteCM.Factors.factorOp InfiniteCM.Factors.mul (InfiniteCM.Factors.ideal InfiniteCM.Factors.mul x) a b) =
+    InfiniteCM.Factors.zeroXor ((InfiniteCM.Factors.factorEquiv x) a) ((InfiniteCM.Factors.factorEquiv x) b)
+'InfiniteCM.Factors.factorEquiv_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.all_factors_fail.{u} {L : Type u} [SemilatticeInf L] (x : L × Bool) :
+  ¬InfiniteCM.HasCM
+      (InfiniteCM.Factors.factorOp InfiniteCM.Factors.mul (InfiniteCM.Factors.ideal InfiniteCM.Factors.mul x))
+'InfiniteCM.Factors.all_factors_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.selected_product (n : ℤ) (b : Bool) :
+  InfiniteCM.Factors.mul (n, b) (InfiniteCM.Factors.shift (n, b)) =
+    (if b = true then n - 1 else n, InfiniteCM.Factors.parity n)
+'InfiniteCM.Factors.selected_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.shift_bijective : Function.Bijective InfiniteCM.Factors.shift
+'InfiniteCM.Factors.shift_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.product_bijective : Function.Bijective fun x => InfiniteCM.Factors.mul x (InfiniteCM.Factors.shift x)
+'InfiniteCM.Factors.product_bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.integer_hasCM : InfiniteCM.HasCM InfiniteCM.Factors.mul
+'InfiniteCM.Factors.integer_hasCM' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.greatest_noCM.{u} {L : Type u} [SemilatticeInf L] (t : L) (ht : ∀ (x : L), x ≤ t) :
+  ¬InfiniteCM.HasCM InfiniteCM.Factors.mul
+'InfiniteCM.Factors.greatest_noCM' does not depend on any axioms
+InfiniteCM.Factors.twin_noCM : ¬InfiniteCM.HasCM InfiniteCM.Factors.mul
+'InfiniteCM.Factors.twin_noCM' depends on axioms: [propext, Quot.sound]
+InfiniteCM.Factors.match_of_equiv.{u, v} {L : Type u} {M : Type v} [SemilatticeInf L] [SemilatticeInf M] (e : L ≃ M) :
+  InfiniteCM.Factors.MatchedFactors InfiniteCM.Factors.mul InfiniteCM.Factors.mul
+'InfiniteCM.Factors.match_of_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.twins_match : InfiniteCM.Factors.MatchedFactors InfiniteCM.Factors.mul InfiniteCM.Factors.mul
+'InfiniteCM.Factors.twins_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.counterexample :
+  Countable (ℤ × Bool) ∧
+    Infinite (ℤ × Bool) ∧
+      InfiniteCM.Factors.CommInverse InfiniteCM.Factors.mul ∧
+        InfiniteCM.HasCM InfiniteCM.Factors.mul ∧
+          ∀ (x : ℤ × Bool),
+            ¬InfiniteCM.HasCM
+                (InfiniteCM.Factors.factorOp InfiniteCM.Factors.mul (InfiniteCM.Factors.ideal InfiniteCM.Factors.mul x))
+'InfiniteCM.Factors.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Factors.same_factors_different_outcomes :
+  ∃ S T op op',
+    Countable S ∧
+      Infinite S ∧
+        Countable T ∧
+          Infinite T ∧
+            InfiniteCM.Factors.CommInverse op ∧
+              InfiniteCM.Factors.CommInverse op' ∧
+                InfiniteCM.Factors.MatchedFactors op op' ∧
+                  (∀ (x : S), ¬InfiniteCM.HasCM (InfiniteCM.Factors.factorOp op (InfiniteCM.Factors.ideal op x))) ∧
+                    (∀ (y : T), ¬InfiniteCM.HasCM (InfiniteCM.Factors.factorOp op' (InfiniteCM.Factors.ideal op' y))) ∧
+                      InfiniteCM.HasCM op ∧ ¬InfiniteCM.HasCM op'
+'InfiniteCM.Factors.same_factors_different_outcomes' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Frontier.Covered.mono.{u} {I L G : Type u} {M N : Set (InfiniteCM.Edge I L G)}
+  {D : Set (InfiniteCM.Cell I L G)} (h : InfiniteCM.Frontier.Covered M D) (hs : M ⊆ N) : InfiniteCM.Frontier.Covered N D
+'InfiniteCM.Frontier.Covered.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Frontier.small.{u} {I L G : Type u} {M : Set (InfiniteCM.Edge I L G)} [Group G] {P : L → I → Option G}
+  [Infinite I] (m : InfiniteCM.Matching P M) {D : Set (InfiniteCM.Cell I L G)} (sd : Cardinal.mk ↑D < Cardinal.mk I)
+  (ht : InfiniteCM.Frontier.Touch M D) : Cardinal.mk ↑M < Cardinal.mk I
+'InfiniteCM.Frontier.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Frontier.solution.{u} {I L G : Type u} {M : Set (InfiniteCM.Edge I L G)} [Group G] {P : L → I → Option G}
+  (m : InfiniteCM.Matching P M) (h : InfiniteCM.Frontier.Covered M Set.univ) : InfiniteCM.Solvable P
+'InfiniteCM.Frontier.solution' depends on axioms: [Classical.choice]
+InfiniteCM.Frontier.thin_max.{u} {I L G T : Type u} [Group G] [LinearOrder T] (a : I ≃ T) (b : L ≃ T)
+  (P : L → I → Option G) :
+  ∃ M,
+    InfiniteCM.Frontier.Thin a b P M ∧
+      ∀ (N : Set (InfiniteCM.Edge I L G)), InfiniteCM.Frontier.Thin a b P N → M ⊆ N → N ⊆ M
+'InfiniteCM.Frontier.thin_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Frontier.square_small.{u} {I L G T : Type u} [LinearOrder T] (a : I ≃ T) (b : L ≃ T) [Infinite I]
+  (hg : Cardinal.mk G < Cardinal.mk I) (t : T) (ht : Cardinal.mk ↑(Set.Iic t) < Cardinal.mk I) :
+  Cardinal.mk ↑(InfiniteCM.Frontier.square a b t) < Cardinal.mk I
+'InfiniteCM.Frontier.square_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.Frontier.finish.{u} {I L G T : Type u} {M : Set (InfiniteCM.Edge I L G)} [Group G] {P : L → I → Option G}
+  [LinearOrder T] (a : I ≃ T) (b : L ≃ T) (m : InfiniteCM.Matching P M)
+  (h : ∀ (t : T), InfiniteCM.Frontier.Covered M (InfiniteCM.Frontier.square a b t)) : InfiniteCM.Solvable P
+'InfiniteCM.Frontier.finish' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.rees_assoc.{u} {I L G : Type u} [Group G] (P : L → I → G) (x y z : InfiniteCM.Cell I L G) :
+  InfiniteCM.rees P (InfiniteCM.rees P x y) z = InfiniteCM.rees P x (InfiniteCM.rees P y z)
+'InfiniteCM.rees_assoc' depends on axioms: [propext]
+InfiniteCM.reesZero_assoc.{u} {I L G : Type u} [Group G] (P : L → I → Option G)
+  (x y z : Option (InfiniteCM.Cell I L G)) :
+  InfiniteCM.reesZero P (InfiniteCM.reesZero P x y) z = InfiniteCM.reesZero P x (InfiniteCM.reesZero P y z)
+'InfiniteCM.reesZero_assoc' depends on axioms: [propext, Quot.sound]
+InfiniteCM.zero_iff.{u} {I L G : Type u} [Group G] (P : L → I → Option G) :
+  InfiniteCM.HasCM (InfiniteCM.reesZero P) ↔ InfiniteCM.Solvable P
+'InfiniteCM.zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.ordinary_iff.{u} {I L G : Type u} [Group G] (P : L → I → G) :
+  InfiniteCM.HasCM (InfiniteCM.rees P) ↔ InfiniteCM.Solvable fun l i => some (P l i)
+'InfiniteCM.ordinary_iff' depends on axioms: [Quot.sound]
+InfiniteCM.flip_hit.{u} {I L G : Type u} [Group G] {P : L → I → Option G} {x y z : InfiniteCM.Cell I L G}
+  (h : InfiniteCM.Hit P x y z) :
+  InfiniteCM.Hit (InfiniteCM.flipP P) (InfiniteCM.swapCell y) (InfiniteCM.swapCell x) (InfiniteCM.swapCell z)
+'InfiniteCM.flip_hit' depends on axioms: [propext, Quot.sound]
+InfiniteCM.flip_iff.{u} {I L G : Type u} [Group G] (P : L → I → Option G) :
+  InfiniteCM.Solvable (InfiniteCM.flipP P) ↔ InfiniteCM.Solvable P
+'InfiniteCM.flip_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.regular_of_solvable.{u} {I L G : Type u} [Group G] [Nonempty I] [Nonempty L] {P : L → I → Option G}
+  (h : InfiniteCM.Solvable P) : (∀ (l : L), ∃ i, P l i ≠ none) ∧ ∀ (i : I), ∃ l, P l i ≠ none
+'InfiniteCM.regular_of_solvable' depends on axioms: [propext, Classical.choice]
+InfiniteCM.group_large.{u} {I L G : Type u} [Group G] [Nonempty I] [Nonempty L] [Infinite G] (P : L → I → Option G)
+  (hi : Cardinal.mk I ≤ Cardinal.mk G) (hl : Cardinal.mk L ≤ Cardinal.mk G) (r : ∀ (l : L), ∃ i, P l i ≠ none)
+  (c : ∀ (i : I), ∃ l, P l i ≠ none) : InfiniteCM.Solvable P
+'InfiniteCM.group_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+InfiniteCM.wide_iff.{u} {I L G : Type u} [Group G] [Nonempty I] [Nonempty L] [Infinite I] (P : L → I → Option G)
+  (hl : Cardinal.mk L < Cardinal.mk I) (hg : Cardinal.mk G < Cardinal.mk I) :
+  InfiniteCM.Solvable P ↔ (∀ (l : L), Cardinal.mk { i // P l i ≠ none } = Cardinal.mk I) ∧ ∀ (i : I), ∃ l, P l i ≠ none
+'InfiniteCM.wide_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS transitive axiom audit for 161 declarations, union [Quot.sound, propext, Classical.choice]
+exit 0
+
+$ lake env lean -DwarningAsError=true --run Replay.lean
+InfiniteCM.Basic  1 declarations
+InfiniteCM.Bateman  7 declarations
+InfiniteCM.ReesDefs  2 declarations
+InfiniteCM.Grid  8 declarations
+InfiniteCM.Rees  22 declarations
+InfiniteCM.Wide  8 declarations
+InfiniteCM.Capacity  3 declarations
+InfiniteCM.Frontier  10 declarations
+InfiniteCM.Extend  9 declarations
+  identical theorem InfiniteCM.flipP.eq_1
+InfiniteCM.Balanced  4 declarations
+InfiniteCM.Classification  22 declarations
+InfiniteCM.Examples  9 declarations
+InfiniteCM.Factors  47 declarations
+InfiniteCM.Chains  10 declarations
+InfiniteCM  0 declarations
+162 entries, 1 identical repeats
+PASS kernel replay, 15 modules, 161 declarations, 118 theorem declarations
+exit 0
+
+SHA-256 of verification inputs
+2903e23e1327505ce145aa51334fe84a7521b183605fc868d27e872e15742b8d  InfiniteCM.lean
+7af5c6f2bb5b51033636899d75ddecf8029878483e4e1d16d2d7f7f394481678  InfiniteCM/Balanced.lean
+2d83077af49cefffb05268b4b2410db2704d8383e5458ffc57a7df3fd5809a50  InfiniteCM/Basic.lean
+1df53b2ed0f02f9525c902320761adb2847fb2418be99d88373dbc13e36eb2b2  InfiniteCM/Bateman.lean
+07e5f99c86009bb7678e6c7f52bfe25fa6be9c8797c60239f7f38b80ad180ed6  InfiniteCM/Capacity.lean
+43f4f93d0aa66ba0d56d0b4ecb13c10cf4dabc6d89fe9e18a6a0d10b0358a53f  InfiniteCM/Chains.lean
+34dc8c1b04f48d10e384a4bdf9a0bafc687fd3f0e87442616f1f3287e9d8c5b3  InfiniteCM/Classification.lean
+d3653d573187d99cb96efb8a5a62208efe54479e3875a7b9e016a6321bf64c4b  InfiniteCM/Examples.lean
+9bbd55c5d2252119357c9ab429054e1556b2d1ec41b0db31a02973d158a9050e  InfiniteCM/Extend.lean
+2a96b6a845907db8b6c599f64852a8cf9882acea1890a8ec24158b0c45d0988f  InfiniteCM/Factors.lean
+7695137a918ab857ecd328d7eb894aab67f68741f77e4b519d8878b05cf8f3d4  InfiniteCM/Frontier.lean
+35349b1f0fd9b1d9099ba53eda24231ac80207ef30d2db4de7645852e972bfc6  InfiniteCM/Grid.lean
+64e9e2d9f01038701754117644eda197df34a6c2c318f9214276f35819b738b0  InfiniteCM/Rees.lean
+fc3a2c30561a933fbc26be357cd079b622e3c39c0980f74ae1357bfa7ae90bcb  InfiniteCM/ReesDefs.lean
+d397ac947941df689d3e3248b7acd4b3ce00a87eb9fe38731803cc30639f36c0  InfiniteCM/Wide.lean
+19e4038167351353d8bb9c3dab38045a209816143abd3cf845acf7ccc2a090c9  Audit.lean
+df2e2077d9f00a87da1a5a8414262ba31211e37036f32748863421813b147dd5  Replay.lean
+55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea  lean-toolchain
+b3f1d4eba9705962820c0edc9c6bf23573f428c7ec2ee846838857a5a4126d3b  lakefile.toml
+cb29e4aef886b37b35f758e4f58416e711361d43dd32008e04bbc59348671934  lake-manifest.json
+3b2e2bc5dce10a1eae6e5c6e392c30c7efd5a7fbf5634a1646ab037fd6c4b374  verify.py
+PASS all checks
